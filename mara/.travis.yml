@@ -1,0 +1,19 @@
+notifications:
+  email:
+    recipients:
+      - lander@erlerobotics.com 
+    on_failure: always
+matrix:
+  include:
+    - os: linux
+      dist: trusty
+  services:
+    - docker
+  sudo:
+    - required
+before_script:
+  - docker pull acutronicrobotics/mara:dashing-ci
+script:
+  - docker build -t acutronicrobotics/mara:dashing --network=host -f .ci/Dockerfile .
+after_success:
+  - docker tag $(docker images | grep 'acutronicrobotics/mara' | head -n 1 | awk '{print $3}') acutronicrobotics/mara:dashing
